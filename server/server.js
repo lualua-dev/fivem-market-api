@@ -9,6 +9,7 @@ app.use(express.json());
 
 app.use('/api', authRoutes);
 app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use('/modules', express.static(path.join(__dirname, '..', 'modules')));
 
 app.get('/', (req, res) => {
   res.json({ status: 'ok', message: 'fivem-market API' });
