@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Admin - FiveM Market</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #121212; color: #eee; padding: 30px; }
+  h1 { color: #4fc3f7; }
+  .box { background: #1e1e1e; padding: 20px; border-radius: 8px; margin-bottom: 20px; max-width: 700px; }
+  input, select, button { padding: 8px 12px; margin: 5px; border-radius: 4px; border: 1px solid #333; background: #2a2a2a; color: #eee; }
+  button { background: #4fc3f7; color: #000; font-weight: bold; cursor: pointer; border: none; }
+  button:hover { background: #29b6f6; }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+  th, td { padding: 8px; border-bottom: 1px solid #333; text-align: left; font-size: 14px; }
+  th { color: #4fc3f7; }
+  .key { font-family: monospace; color: #81c784; }
+  .expired { color: #e57373; }
+  .revoke { background: #e57373; color: #000; padding: 4px 8px; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>Painel Admin — FiveM Market</h1>
+
+<div class="box">
+  <h3>Gerar Key</h3>
+  <select id="type">
+    <option value="weekly">Semanal (7 dias)</option>
+    <option value="monthly">Mensal (30 dias)</option>
+    <option value="lifetime">Vitalícia</option>
+  </select>
+  <button onclick="generateKey()">Gerar Key</button>
+  <div id="result" style="margin-top:10px;"></div>
+</div>
+
+<div class="box">
+  <h3>Keys Cadastradas</h3>
+  <button onclick="loadKeys()">Atualizar</button>
+  <table>
+    <thead>
+      <tr><th>Key</th><th>Tipo</th><th>HWID</th><th>Expira</th><th>Ativa</th><th></th></tr>
+    </thead>
+    <tbody id="list"></tbody>
+  </table>
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+async function generateKey() {
+  const type = document.getElementById('type').value;
+  const body = type === 'lifetime' ? { type } : { type, duration_days: type === 'weekly' ? 7 : 30 };
+  const res = await fetch(`${API}/keys/generate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  document.getElementById('result').innerHTML =
+    `<span class="key">${data.key}</span> — ${data.type}`;
+  loadKeys();
+}
+
+async function loadKeys() {
+  const res = await fetch(`${API}/keys/list`);
+  const keys = await res.json();
+  const tbody = document.getElementById('list');
+  tbody.innerHTML = '';
+  for (const k of keys) {
+    const expired = k.expires_at && new Date(k.expires_at) < new Date();
+    tbody.innerHTML += `
+      <tr>
+        <td class="key">${k.key}</td>
+        <td>${k.type}</td>
+        <td>${k.hwid || '—'}</td>
+        <td class="${expired ? 'expired' : ''}">${k.expires_at ? new Date(k.expires_at).toLocaleString('pt-BR') : 'Nunca'}</td>
+        <td>${k.active ? 'Sim' : 'Não'}</td>
+        <td>${k.active ? `<button class="revoke" onclick="revokeKey(${k.id})">Revogar</button>` : ''}</td>
+      </tr>`;
+  }
+}
+
+async function revokeKey(id) {
+  await fetch(`${API}/keys/revoke`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id })
+  });
+  loadKeys();
+}
+
+loadKeys();
+</script>
+</body>
+</html>
