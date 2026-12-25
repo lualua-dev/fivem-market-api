@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FiveM Market — Spoofer HWID</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a0a0f; color: #e0e0e0; }
+  .hero { text-align: center; padding: 80px 20px 60px; background: radial-gradient(circle at top, #1a2a4a 0%, #0a0a0f 70%); }
+  .hero h1 { font-size: 48px; color: #4fc3f7; margin-bottom: 12px; }
+  .hero p { font-size: 18px; color: #aaa; max-width: 600px; margin: 0 auto; }
+  .plans { display: flex; gap: 24px; justify-content: center; padding: 60px 20px; flex-wrap: wrap; }
+  .plan { background: #15151f; border: 1px solid #2a2a3a; border-radius: 14px; padding: 32px 28px; width: 280px; text-align: center; transition: .2s; }
+  .plan:hover { border-color: #4fc3f7; transform: translateY(-4px); }
+  .plan h2 { color: #4fc3f7; font-size: 22px; margin-bottom: 8px; }
+  .plan .price { font-size: 34px; font-weight: bold; margin: 16px 0; color: #fff; }
+  .plan .price small { font-size: 14px; color: #888; font-weight: normal; }
+  .plan ul { list-style: none; margin: 20px 0; text-align: left; color: #bbb; font-size: 14px; }
+  .plan ul li { padding: 6px 0; }
+  .plan ul li::before { content: "✓ "; color: #4fc3f7; }
+  .plan button { width: 100%; padding: 14px; border: none; border-radius: 8px; background: #4fc3f7; color: #000; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 12px; }
+  .plan button:hover { background: #29b6f6; }
+  .plan.featured { border-color: #4fc3f7; box-shadow: 0 0 24px rgba(79,195,247,0.25); }
+  .badge { display: inline-block; background: #4fc3f7; color: #000; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: bold; margin-bottom: 8px; }
+  .faq { max-width: 720px; margin: 40px auto 80px; padding: 0 20px; }
+  .faq h3 { color: #4fc3f7; margin: 24px 0 8px; }
+  .faq p { color: #aaa; line-height: 1.6; }
+  footer { text-align: center; padding: 30px; color: #555; font-size: 13px; border-top: 1px solid #222; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>FiveM Market</h1>
+  <p>Spoofer de HWID indetectável para FiveM. Bypass de ban global, limpa o rastreio do seu PC e volta a jogar em qualquer servidor.</p>
+</div>
+
+<div class="plans">
+  <div class="plan">
+    <h2>Semanal</h2>
+    <div class="price">R$ 30<small>/7 dias</small></div>
+    <ul>
+      <li>Spoofer HWID completo</li>
+      <li>Bypass de ban global</li>
+      <li>Auto-update incluso</li>
+      <li>Suporte no Discord</li>
+    </ul>
+    <button onclick="buy('weekly')">Comprar</button>
+  </div>
+
+  <div class="plan featured">
+    <div class="badge">MAIS VENDIDO</div>
+    <h2>Mensal</h2>
+    <div class="price">R$ 80<small>/30 dias</small></div>
+    <ul>
+      <li>Spoofer HWID completo</li>
+      <li>Bypass de ban global</li>
+      <li>Auto-update incluso</li>
+      <li>Suporte prioritário</li>
+    </ul>
+    <button onclick="buy('monthly')">Comprar</button>
+  </div>
+
+  <div class="plan">
+    <h2>Vitalício</h2>
+    <div class="price">R$ 250<small>/eterno</small></div>
+    <ul>
+      <li>Spoofer HWID completo</li>
+      <li>Bypass de ban global</li>
+      <li>Auto-update incluso</li>
+      <li>Updates futuros grátis</li>
+      <li>Suporte VIP</li>
+    </ul>
+    <button onclick="buy('lifetime')">Comprar</button>
+  </div>
+</div>
+
+<div class="faq">
+  <h3>Como funciona?</h3>
+  <p>Após o pagamento você recebe uma key única. Baixa o loader, cola a key, valida e injeta no FiveM. O spoofer mente sobre o HWID do teu PC pro jogo, então o ban não pega no teu hardware real.</p>
+
+  <h3>Preciso formatar o PC?</h3>
+  <p>Não. O spoofer só existe em memória durante a sessão do jogo. O teu Windows fica intacto.</p>
+
+  <h3>O que acontece se eu for banido?</h3>
+  <p>Se um dia tomar ban em algum servidor, o ban vai pro HWID falso que o spoofer gerou, não pro teu PC real. Você volta a jogar normalmente.</p>
+</div>
+
+<footer>
+  FiveM Market © 2026 — Produto independente. Não afiliado à Rockstar Games ou CFX.
+</footer>
+
+<script>
+function buy(type) {
+  alert('Checkout Pix será ativado em breve. Plano selecionado: ' + type);
+}
+</script>
+
+</body>
+</html>
