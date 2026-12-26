@@ -12,7 +12,6 @@ const mp = new MercadoPagoConfig({
 
 const payment = new Payment(mp);
 
-// Tipos de plano e preços (em reais)
 const PLANS = {
   weekly:   { price: 30,  label: 'Spoofer Semanal' },
   monthly:  { price: 80,  label: 'Spoofer Mensal' },
@@ -23,7 +22,6 @@ function generateKey() {
   return crypto.randomBytes(16).toString('hex').toUpperCase().match(/.{1,4}/g).join('-');
 }
 
-// Cria cobrança Pix
 router.post('/pix/create', async (req, res) => {
   try {
     const { plan, contact } = req.body;
@@ -59,7 +57,6 @@ router.post('/pix/create', async (req, res) => {
   }
 });
 
-// Webhook do Mercado Pago
 router.post('/webhook/mercadopago', async (req, res) => {
   try {
     const { data } = req.body || {};
@@ -71,7 +68,6 @@ router.post('/webhook/mercadopago', async (req, res) => {
       const ref = paymentInfo.external_reference || '';
       const [plan, contact] = ref.split('|');
 
-      // Verifica se já gerou key pra esse pagamento (idempotência)
       db.get(`SELECT key FROM payments WHERE mp_id = ?`, [String(paymentInfo.id)], (err, row) => {
         if (row) return;
 
@@ -100,7 +96,6 @@ router.post('/webhook/mercadopago', async (req, res) => {
   }
 });
 
-// Cliente consulta se a key já foi gerada (polling da página pix.html)
 router.get('/pix/status/:mpId', (req, res) => {
   const mpId = req.params.mpId;
   db.get(`SELECT key FROM payments WHERE mp_id = ?`, [mpId], (err, row) => {
@@ -108,6 +103,21 @@ router.get('/pix/status/:mpId', (req, res) => {
     if (!row) return res.json({ ready: false });
     res.json({ ready: true, key: row.key });
   });
+});
+
+router.get('/pix/status-by-plan/:plan', (req, res) => {
+  const plan = req.params.plan;
+  const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+
+  db.get(
+    `SELECT key FROM payments WHERE plan = ? AND created_at >= ? ORDER BY id DESC LIMIT 1`,
+    [plan, since],
+    (err, row) => {
+      if (err) return res.status(500).json({ error: err.message });
+      if (!row) return res.json({ ready: false });
+      res.json({ ready: true, key: row.key });
+    }
+  );
 });
 
 module.exports = router;
