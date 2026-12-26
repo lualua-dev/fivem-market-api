@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pagamento Pix — FiveM Market</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a0a0f; color: #e0e0e0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { background: #15151f; border: 1px solid #2a2a3a; border-radius: 16px; padding: 32px; max-width: 460px; width: 100%; text-align: center; }
+  h1 { color: #4fc3f7; font-size: 22px; margin-bottom: 8px; }
+  p { color: #aaa; font-size: 14px; margin-bottom: 20px; }
+  input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #333; background: #0a0a0f; color: #fff; margin-bottom: 12px; font-size: 14px; }
+  button { width: 100%; padding: 14px; border: none; border-radius: 8px; background: #4fc3f7; color: #000; font-weight: bold; font-size: 16px; cursor: pointer; }
+  button:hover { background: #29b6f6; }
+  button:disabled { background: #333; color: #888; cursor: not-allowed; }
+  #qr { margin: 20px 0; }
+  #qr img { width: 240px; height: 240px; background: #fff; padding: 10px; border-radius: 8px; }
+  .copy-row { display: flex; gap: 8px; margin-top: 12px; }
+  .copy-row input { margin: 0; font-size: 12px; }
+  .copy-row button { width: auto; padding: 10px 14px; font-size: 13px; }
+  .key-box { background: #0a0a0f; border: 1px dashed #4fc3f7; border-radius: 8px; padding: 16px; margin: 16px 0; font-family: monospace; color: #81c784; font-size: 16px; word-break: break-all; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Pagamento via Pix</h1>
+  <p id="planLabel">Carregando...</p>
+
+  <div id="stepContact">
+    <input id="contact" placeholder="Seu Discord ou email (pra receber a key)" />
+    <button id="btnGenerate" onclick="generate()">Gerar Pix</button>
+  </div>
+
+  <div id="stepQR" class="hidden">
+    <div id="qr"></div>
+    <div class="copy-row">
+      <input id="pixCode" readonly />
+      <button onclick="copyPix()">Copiar</button>
+    </div>
+    <p style="margin-top:16px;">Aguardando pagamento...</p>
+  </div>
+
+  <div id="stepKey" class="hidden">
+    <h1>Pagamento aprovado!</h1>
+    <p>Sua key é:</p>
+    <div class="key-box" id="keyOutput"></div>
+    <button onclick="copyKey()">Copiar Key</button>
+    <p style="margin-top:16px;font-size:12px;">Guarde essa key. Use ela no loader.</p>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const plan = params.get('plan') || 'monthly';
+const planLabels = { weekly: 'Semanal — R$ 30', monthly: 'Mensal — R$ 80', lifetime: 'Vitalício — R$ 250' };
+document.getElementById('planLabel').textContent = planLabels[plan] || plan;
+
+let mpId = null;
+let pollTimer = null;
+
+async function generate() {
+  const contact = document.getElementById('contact').value.trim();
+  if (!contact) { alert('Digite seu Discord ou email.'); return; }
+
+  const btn = document.getElementById('btnGenerate');
+  btn.disabled = true;
+  btn.textContent = 'Gerando Pix...';
+
+  try {
+    const res = await fetch('/api/pix/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan, contact })
+    });
+    const data = await res.json();
+    if (!data.id) throw new Error(data.error || 'Erro ao gerar Pix');
+
+    mpId = data.id;
+    document.getElementById('stepContact').classList.add('hidden');
+    document.getElementById('stepQR').classList.remove('hidden');
+    document.getElementById('pixCode').value = data.qr_code;
+    document.getElementById('qr').innerHTML = `<img src="data:image/png;base64,${data.qr_code_base64}" />`;
+
+    startPolling();
+  } catch (e) {
+    alert('Erro: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = 'Gerar Pix';
+  }
+}
+
+function startPolling() {
+  pollTimer = setInterval(async () => {
+    const res = await fetch('/api/pix/status/' + mpId);
+    const data = await res.json();
+    if (data.ready) {
+      clearInterval(pollTimer);
+      showKey(data.key);
+    }
+  }, 3000);
+}
+
+function showKey(key) {
+  document.getElementById('stepQR').classList.add('hidden');
+  document.getElementById('stepKey').classList.remove('hidden');
+  document.getElementById('keyOutput').textContent = key;
+}
+
+function copyPix() {
+  const input = document.getElementById('pixCode');
+  input.select();
+  document.execCommand('copy');
+  alert('Código Pix copiado!');
+}
+
+function copyKey() {
+  const key = document.getElementById('keyOutput').textContent;
+  navigator.clipboard.writeText(key);
+  alert('Key copiada!');
+}
+</script>
+</body>
+</html>

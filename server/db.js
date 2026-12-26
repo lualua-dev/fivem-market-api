@@ -14,6 +14,15 @@ db.serialize(() => {
     expires_at DATETIME,
     active INTEGER DEFAULT 1
   )`);
+
+  db.run(`CREATE TABLE IF NOT EXISTS payments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mp_id TEXT UNIQUE NOT NULL,
+    plan TEXT NOT NULL,
+    contact TEXT,
+    key TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
 });
 
 module.exports = db;
